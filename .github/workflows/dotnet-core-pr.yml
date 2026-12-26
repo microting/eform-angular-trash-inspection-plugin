@@ -4,15 +4,22 @@ on:
   pull_request:
     branches: [ master, stable, angular19 ]
 
+concurrency:
+  # Cancel superseded runs of the same PR; any other event gets its own run_id group and is never cancelled.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-trash-inspection-plugin
     - name: 'Preparing Frontend checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-frontend
         ref: ${{ github.base_ref }}
@@ -45,6 +52,7 @@ jobs:
         test: [a,b,c,d]
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         path: eform-angular-trash-inspection-plugin
     - name: Create docker network
@@ -67,6 +75,7 @@ jobs:
         node-version: 22
     - name: 'Preparing Frontend checkout'
       uses: actions/checkout@v4
+      timeout-minutes: 5
       with:
         repository: microting/eform-angular-frontend
         ref: ${{ github.base_ref }}
@@ -140,6 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      timeout-minutes: 5
     - name: Create docker network
       run: docker network create --driver bridge --attachable data
     - name: Start MariaDB
